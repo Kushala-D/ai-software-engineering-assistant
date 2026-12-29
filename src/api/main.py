@@ -1,0 +1,128 @@
+from fastapi import FastAPI
+from pydantic import BaseModel
+from src.agents.workflow import SoftwareEngineeringWorkflow
+
+app = FastAPI(
+    title="AI Software Engineering Assistant",
+    description="An AI-powered assistant for understanding, reviewing, and testing Python code.",
+    version="1.0.0",
+)
+
+workflow = SoftwareEngineeringWorkflow()
+
+class RepositoryRequest(BaseModel):
+    repository_path: str
+
+class QuestionRequest(BaseModel):
+    question: str
+    top_k: int = 5
+
+class CodeReviewRequest(BaseModel):
+    source_code: str
+    file_path: str = "Unknown file"
+
+class TestGenerationRequest(BaseModel):
+    source_code: str
+    file_path: str = "Unknown file"
+
+@app.get("/")
+def root():
+    """Return API information."""
+
+    return {
+        "message": "AI Software Engineering Assistant API",
+        "status": "running",
+    }
+
+
+@app.get("/health")
+def health_check():
+    """Check API health."""
+
+    return {
+        "status": "healthy",
+    }
+
+@app.post("/repository/load")
+def load_repository(request: RepositoryRequest):
+    """Load and index a Python repository."""
+
+    try:
+        result = workflow.load_repository(
+            request.repository_path
+        )
+
+        return {
+            "status": "success",
+            "message": "Repository loaded successfully.",
+            "repository": result,
+        }
+
+    except ValueError as error:
+        return {
+            "status": "error",
+            "message": str(error),
+        }
+
+@app.post("/repository/ask")
+def ask_repository(request: QuestionRequest):
+    """Answer questions about the loaded repository."""
+
+    try:
+        result = workflow.ask_question(
+            request.question,
+            request.top_k,
+        )
+
+        return {
+            "status": "success",
+            "result": result,
+        }
+
+    except ValueError as error:
+        return {
+            "status": "error",
+            "message": str(error),
+        }
+
+@app.post("/code/review")
+def review_code(request: CodeReviewRequest):
+    """Review Python source code."""
+
+    try:
+        result = workflow.review_code(
+            request.source_code,
+            request.file_path,
+        )
+
+        return {
+            "status": "success",
+            "result": result,
+        }
+
+    except ValueError as error:
+        return {
+            "status": "error",
+            "message": str(error),
+        }
+
+@app.post("/code/generate-tests")
+def generate_tests(request: TestGenerationRequest):
+    """Generate pytest unit tests."""
+
+    try:
+        result = workflow.generate_tests(
+            request.source_code,
+            request.file_path,
+        )
+
+        return {
+            "status": "success",
+            "result": result,
+        }
+
+    except ValueError as error:
+        return {
+            "status": "error",
+            "message": str(error),
+        }
