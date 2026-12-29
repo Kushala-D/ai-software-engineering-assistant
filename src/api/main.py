@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from src.agents.workflow import SoftwareEngineeringWorkflow
 
 app = FastAPI(
@@ -11,19 +11,22 @@ app = FastAPI(
 workflow = SoftwareEngineeringWorkflow()
 
 class RepositoryRequest(BaseModel):
-    repository_path: str
+    repository_path: str = Field(
+        min_length=1,
+        description="Absolute path to the Python repository.",
+    )
 
 class QuestionRequest(BaseModel):
-    question: str
-    top_k: int = 5
+    question: str = Field(min_length=1)
+    top_k: int = Field(default=5, ge=1, le=20)
 
 class CodeReviewRequest(BaseModel):
-    source_code: str
-    file_path: str = "Unknown file"
+    source_code: str = Field(min_length=1)
+    file_path: str = Field(default="Unknown file", min_length=1)
 
 class TestGenerationRequest(BaseModel):
-    source_code: str
-    file_path: str = "Unknown file"
+    source_code: str = Field(min_length=1)
+    file_path: str = Field(default="Unknown file", min_length=1)
 
 @app.get("/")
 def root():

@@ -97,3 +97,18 @@ def test_generate_tests_endpoint(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["status"] == "success"
+
+def test_api_rejects_invalid_inputs():
+    invalid_requests = [
+        ("/repository/load", {"repository_path": ""}),
+        ("/repository/ask", {"question": ""}),
+        ("/repository/ask", {"question": "Explain code", "top_k": 0}),
+        ("/repository/ask", {"question": "Explain code", "top_k": 21}),
+        ("/code/review", {"source_code": ""}),
+        ("/code/generate-tests", {"source_code": ""}),
+    ]
+
+    for endpoint, payload in invalid_requests:
+        response = client.post(endpoint, json=payload)
+
+        assert response.status_code == 422
