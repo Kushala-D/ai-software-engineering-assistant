@@ -1,0 +1,11 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+
+GEMINI_MODEL = "gemini-2.5-flash"
+
+if not GOOGLE_API_KEY:
+    print("Warning: GOOGLE_API_KEY is not configured.")
