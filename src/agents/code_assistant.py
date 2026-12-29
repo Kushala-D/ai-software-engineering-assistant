@@ -8,7 +8,7 @@ class CodeAssistant:
 
     def __init__(self):
         self.repository_agent = RepositoryAgent()
-        self.llm_client = GeminiClient()
+        self.llm_client = None
         self.is_ready = False
 
     def load_repository(self, repository_path: str) -> dict:
@@ -37,6 +37,9 @@ class CodeAssistant:
             question,
             investigation["search_results"],
         )
+
+        if self.llm_client is None:
+            self.llm_client = GeminiClient()
 
         answer = self.llm_client.generate_response(prompt)
 

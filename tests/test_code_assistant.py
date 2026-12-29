@@ -39,7 +39,7 @@ def test_ask_returns_ai_answer_and_sources(mock_gemini):
         }
     )
 
-    assistant.llm_client.generate_response = MagicMock(
+    mock_gemini.return_value.generate_response = MagicMock(
         return_value="The add function returns the sum."
     )
 
