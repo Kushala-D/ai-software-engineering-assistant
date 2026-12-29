@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 from src.agents.workflow import SoftwareEngineeringWorkflow
+from pathlib import Path
+from src.utils.config import ALLOWED_REPOSITORY_ROOT
 
 app = FastAPI(
     title="AI Software Engineering Assistant",
@@ -51,8 +53,20 @@ def load_repository(request: RepositoryRequest):
     """Load and index a Python repository."""
 
     try:
+        repository_path = Path(request.repository_path).resolve()
+
+        try:
+            repository_path.relative_to(ALLOWED_REPOSITORY_ROOT)
+        except ValueError:
+            raise ValueError(
+                "Repository must be inside the allowed repository directory."
+            )
+
+        if not repository_path.is_dir():
+            raise ValueError("Invalid repository directory.")
+        
         result = workflow.load_repository(
-            request.repository_path
+             str(repository_path)
         )
 
         return {

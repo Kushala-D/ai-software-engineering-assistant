@@ -20,7 +20,7 @@ def test_health_endpoint():
     assert response.json()["status"] == "healthy"
 
 
-def test_load_repository_endpoint(monkeypatch):
+def test_load_repository_endpoint(monkeypatch, tmp_path):
     def mock_load_repository(repository_path):
         return {
             "indexed_chunks": 5,
@@ -33,9 +33,14 @@ def test_load_repository_endpoint(monkeypatch):
         mock_load_repository,
     )
 
+    monkeypatch.setattr(
+        "src.api.main.ALLOWED_REPOSITORY_ROOT",
+        tmp_path,
+    )
+
     response = client.post(
         "/repository/load",
-        json={"repository_path": "sample_project"},
+        json={"repository_path": str(tmp_path)},
     )
 
     assert response.status_code == 200
@@ -112,3 +117,35 @@ def test_api_rejects_invalid_inputs():
         response = client.post(endpoint, json=payload)
 
         assert response.status_code == 422
+
+def test_load_repository_rejects_path_outside_allowed_root(
+    monkeypatch,
+    tmp_path,
+):
+    allowed_root = tmp_path / "allowed"
+    outside_root = tmp_path / "outside"
+
+    allowed_root.mkdir()
+    outside_root.mkdir()
+
+    monkeypatch.setattr(
+        "src.api.main.ALLOWED_REPOSITORY_ROOT",
+        allowed_root,
+    )
+
+    def mock_load_repository(repository_path):
+        raise AssertionError("Workflow should not be called.")
+
+    monkeypatch.setattr(
+        workflow,
+        "load_repository",
+        mock_load_repository,
+    )
+
+    response = client.post(
+        "/repository/load",
+        json={"repository_path": str(outside_root)},
+    )
+
+    assert response.json()["status"] == "error"
+    assert "inside the allowed repository directory" in response.json()["message"]
