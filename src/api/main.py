@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -5,6 +6,8 @@ from pydantic import BaseModel, Field
 
 from src.agents.workflow import SoftwareEngineeringWorkflow
 from src.utils.config import ALLOWED_REPOSITORY_ROOT
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="AI Software Engineering Assistant",
@@ -16,6 +19,8 @@ workflow = SoftwareEngineeringWorkflow()
 
 def handle_unexpected_error(error: Exception):
     """Convert unexpected application errors into HTTP 500 responses."""
+
+    logger.exception("Unexpected error while processing API request")
 
     raise HTTPException(
         status_code=500,
