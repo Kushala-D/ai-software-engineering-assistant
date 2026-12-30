@@ -149,3 +149,64 @@ def test_load_repository_rejects_path_outside_allowed_root(
 
     assert response.status_code == 400
     assert "inside the allowed repository directory" in response.json()["detail"]
+
+def test_ask_repository_handles_unexpected_errors(monkeypatch):
+    def mock_ask_question(question, top_k):
+        raise RuntimeError("Sensitive internal error")
+
+    monkeypatch.setattr(workflow, "ask_question", mock_ask_question)
+
+    response = client.post(
+        "/repository/ask",
+        json={"question": "Explain the project"},
+    )
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "An unexpected server error occurred."
+    assert "Sensitive internal error" not in response.text
+
+def test_review_code_handles_unexpected_errors(monkeypatch):
+    def mock_review_code(source_code, file_path):
+        raise RuntimeError("Sensitive internal error")
+
+    monkeypatch.setattr(workflow, "review_code", mock_review_code)
+
+    response = client.post(
+        "/code/review",
+        json={"source_code": "def add(a, b): return a + b"},
+    )
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "An unexpected server error occurred."
+    assert "Sensitive internal error" not in response.text
+
+def test_generate_tests_handles_unexpected_errors(monkeypatch):
+    def mock_generate_tests(source_code, file_path):
+        raise RuntimeError("Sensitive internal error")
+
+    monkeypatch.setattr(workflow, "generate_tests", mock_generate_tests)
+
+    response = client.post(
+        "/code/generate-tests",
+        json={"source_code": "def add(a, b): return a + b"},
+    )
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "An unexpected server error occurred."
+    assert "Sensitive internal error" not in response.text
+
+def test_load_repository_handles_unexpected_errors(monkeypatch, tmp_path):
+    def mock_load_repository(repository_path):
+        raise RuntimeError("Sensitive internal error")
+
+    monkeypatch.setattr("src.api.main.ALLOWED_REPOSITORY_ROOT", tmp_path)
+    monkeypatch.setattr(workflow, "load_repository", mock_load_repository)
+
+    response = client.post(
+        "/repository/load",
+        json={"repository_path": str(tmp_path)},
+    )
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "An unexpected server error occurred."
+    assert "Sensitive internal error" not in response.text

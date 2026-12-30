@@ -1,10 +1,10 @@
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
-from src.agents.workflow import SoftwareEngineeringWorkflow
 from pathlib import Path
-from src.utils.config import ALLOWED_REPOSITORY_ROOT
-from fastapi import FastAPI
+
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from src.agents.workflow import SoftwareEngineeringWorkflow
+from src.utils.config import ALLOWED_REPOSITORY_ROOT
 
 app = FastAPI(
     title="AI Software Engineering Assistant",
@@ -13,6 +13,14 @@ app = FastAPI(
 )
 
 workflow = SoftwareEngineeringWorkflow()
+
+def handle_unexpected_error(error: Exception):
+    """Convert unexpected application errors into HTTP 500 responses."""
+
+    raise HTTPException(
+        status_code=500,
+        detail="An unexpected server error occurred.",
+    ) from error
 
 class RepositoryRequest(BaseModel):
     repository_path: str = Field(
@@ -82,6 +90,9 @@ def load_repository(request: RepositoryRequest):
             status_code=400,
             detail=str(error),
         )
+    
+    except Exception as error:
+        handle_unexpected_error(error)
 
 @app.post("/repository/ask")
 def ask_repository(request: QuestionRequest):
@@ -104,6 +115,9 @@ def ask_repository(request: QuestionRequest):
             detail=str(error),
         )
 
+    except Exception as error:
+        handle_unexpected_error(error)
+
 @app.post("/code/review")
 def review_code(request: CodeReviewRequest):
     """Review Python source code."""
@@ -125,6 +139,9 @@ def review_code(request: CodeReviewRequest):
             detail=str(error),
         )
 
+    except Exception as error:
+        handle_unexpected_error(error)
+
 @app.post("/code/generate-tests")
 def generate_tests(request: TestGenerationRequest):
     """Generate pytest unit tests."""
@@ -145,3 +162,6 @@ def generate_tests(request: TestGenerationRequest):
             status_code=400,
             detail=str(error),
         )
+
+    except Exception as error:
+        handle_unexpected_error(error)
