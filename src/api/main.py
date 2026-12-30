@@ -38,6 +38,15 @@ async def log_requests(request: Request, call_next):
 
 workflow = SoftwareEngineeringWorkflow()
 
+def success_response(data, message="Request completed successfully."):
+    """Create a consistent successful API response."""
+
+    return {
+        "status": "success",
+        "message": message,
+        "data": data,
+    }
+
 def handle_unexpected_error(error: Exception):
     """Convert unexpected application errors into HTTP 500 responses."""
 
@@ -105,12 +114,11 @@ def load_repository(request: RepositoryRequest):
              str(repository_path)
         )
 
-        return {
-            "status": "success",
-            "message": "Repository loaded successfully.",
-            "repository": result,
-        }
-
+        return success_response(
+            data={"repository": result},
+            message="Repository loaded successfully.",
+        )
+    
     except ValueError as error:
         raise HTTPException(
             status_code=400,
@@ -130,10 +138,7 @@ def ask_repository(request: QuestionRequest):
             request.top_k,
         )
 
-        return {
-            "status": "success",
-            "result": result,
-        }
+        return success_response(data={"result": result})
 
     except ValueError as error:
         raise HTTPException(
@@ -154,10 +159,7 @@ def review_code(request: CodeReviewRequest):
             request.file_path,
         )
 
-        return {
-            "status": "success",
-            "result": result,
-        }
+        return success_response(data={"result": result})
 
     except ValueError as error:
         raise HTTPException(
@@ -178,10 +180,7 @@ def generate_tests(request: TestGenerationRequest):
             request.file_path,
         )
 
-        return {
-            "status": "success",
-            "result": result,
-        }
+        return success_response(data={"result": result})
 
     except ValueError as error:
         raise HTTPException(

@@ -45,6 +45,8 @@ def test_load_repository_endpoint(monkeypatch, tmp_path):
 
     assert response.status_code == 200
     assert response.json()["status"] == "success"
+    assert response.json()["message"] == "Repository loaded successfully."
+    assert "repository" in response.json()["data"]
 
 
 def test_ask_repository_endpoint(monkeypatch):
@@ -64,6 +66,8 @@ def test_ask_repository_endpoint(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["status"] == "success"
+    assert response.json()["message"] == "Request completed successfully."
+    assert "result" in response.json()["data"]
 
 
 def test_review_code_endpoint(monkeypatch):
@@ -83,6 +87,8 @@ def test_review_code_endpoint(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["status"] == "success"
+    assert response.json()["message"] == "Request completed successfully."
+    assert "result" in response.json()["data"]
 
 
 def test_generate_tests_endpoint(monkeypatch):
@@ -102,6 +108,8 @@ def test_generate_tests_endpoint(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["status"] == "success"
+    assert response.json()["message"] == "Request completed successfully."
+    assert "result" in response.json()["data"]
 
 def test_api_rejects_invalid_inputs():
     invalid_requests = [
