@@ -125,6 +125,9 @@ def test_api_rejects_invalid_inputs():
         response = client.post(endpoint, json=payload)
 
         assert response.status_code == 422
+        assert response.json()["status"] == "error"
+        assert response.json()["message"] == "Request validation failed."
+        assert response.json()["data"] is None
 
 def test_load_repository_rejects_path_outside_allowed_root(
     monkeypatch,
@@ -156,7 +159,9 @@ def test_load_repository_rejects_path_outside_allowed_root(
     )
 
     assert response.status_code == 400
-    assert "inside the allowed repository directory" in response.json()["detail"]
+    assert response.json()["status"] == "error"
+    assert "inside the allowed repository directory" in response.json()["message"]
+    assert response.json()["data"] is None
 
 def test_ask_repository_handles_unexpected_errors(monkeypatch):
     def mock_ask_question(question, top_k):
@@ -170,7 +175,9 @@ def test_ask_repository_handles_unexpected_errors(monkeypatch):
     )
 
     assert response.status_code == 500
-    assert response.json()["detail"] == "An unexpected server error occurred."
+    assert response.json()["status"] == "error"
+    assert response.json()["message"] == "An unexpected server error occurred."
+    assert response.json()["data"] is None
     assert "Sensitive internal error" not in response.text
 
 def test_review_code_handles_unexpected_errors(monkeypatch):
@@ -185,7 +192,9 @@ def test_review_code_handles_unexpected_errors(monkeypatch):
     )
 
     assert response.status_code == 500
-    assert response.json()["detail"] == "An unexpected server error occurred."
+    assert response.json()["status"] == "error"
+    assert response.json()["message"] == "An unexpected server error occurred."
+    assert response.json()["data"] is None
     assert "Sensitive internal error" not in response.text
 
 def test_generate_tests_handles_unexpected_errors(monkeypatch):
@@ -200,7 +209,9 @@ def test_generate_tests_handles_unexpected_errors(monkeypatch):
     )
 
     assert response.status_code == 500
-    assert response.json()["detail"] == "An unexpected server error occurred."
+    assert response.json()["status"] == "error"
+    assert response.json()["message"] == "An unexpected server error occurred."
+    assert response.json()["data"] is None
     assert "Sensitive internal error" not in response.text
 
 def test_load_repository_handles_unexpected_errors(monkeypatch, tmp_path):
@@ -216,7 +227,9 @@ def test_load_repository_handles_unexpected_errors(monkeypatch, tmp_path):
     )
 
     assert response.status_code == 500
-    assert response.json()["detail"] == "An unexpected server error occurred."
+    assert response.json()["status"] == "error"
+    assert response.json()["message"] == "An unexpected server error occurred."
+    assert response.json()["data"] is None
     assert "Sensitive internal error" not in response.text
 
 def test_api_request_logging(caplog):

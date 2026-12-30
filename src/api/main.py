@@ -8,6 +8,9 @@ from pydantic import BaseModel, Field
 from src.agents.workflow import SoftwareEngineeringWorkflow
 from src.utils.config import ALLOWED_REPOSITORY_ROOT
 
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
@@ -15,6 +18,32 @@ app = FastAPI(
     description="An AI-powered assistant for understanding, reviewing, and testing Python code.",
     version="1.0.0",
 )
+
+@app.exception_handler(HTTPException)
+async def handle_http_exception(request: Request, error: HTTPException):
+    """Return HTTP errors in a consistent response format."""
+
+    if isinstance(error.detail, dict):
+        content = error.detail
+    else:
+        content = error_response(str(error.detail))
+
+    return JSONResponse(
+        status_code=error.status_code,
+        content=content,
+    )
+
+@app.exception_handler(RequestValidationError)
+async def handle_validation_exception(
+    request: Request,
+    error: RequestValidationError,
+):
+    """Return validation errors in a consistent response format."""
+
+    return JSONResponse(
+        status_code=422,
+        content=error_response("Request validation failed."),
+    )
 
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
@@ -47,6 +76,15 @@ def success_response(data, message="Request completed successfully."):
         "data": data,
     }
 
+def error_response(message):
+    """Create a consistent API error response."""
+
+    return {
+        "status": "error",
+        "message": message,
+        "data": None,
+    }
+
 def handle_unexpected_error(error: Exception):
     """Convert unexpected application errors into HTTP 500 responses."""
 
@@ -54,7 +92,7 @@ def handle_unexpected_error(error: Exception):
 
     raise HTTPException(
         status_code=500,
-        detail="An unexpected server error occurred.",
+        detail=error_response("An unexpected server error occurred."),
     ) from error
 
 class RepositoryRequest(BaseModel):
