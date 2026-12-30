@@ -147,5 +147,5 @@ def test_load_repository_rejects_path_outside_allowed_root(
         json={"repository_path": str(outside_root)},
     )
 
-    assert response.json()["status"] == "error"
-    assert "inside the allowed repository directory" in response.json()["message"]
+    assert response.status_code == 400
+    assert "inside the allowed repository directory" in response.json()["detail"]

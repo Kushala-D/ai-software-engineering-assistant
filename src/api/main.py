@@ -3,6 +3,8 @@ from pydantic import BaseModel, Field
 from src.agents.workflow import SoftwareEngineeringWorkflow
 from pathlib import Path
 from src.utils.config import ALLOWED_REPOSITORY_ROOT
+from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 app = FastAPI(
     title="AI Software Engineering Assistant",
@@ -76,10 +78,10 @@ def load_repository(request: RepositoryRequest):
         }
 
     except ValueError as error:
-        return {
-            "status": "error",
-            "message": str(error),
-        }
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
 
 @app.post("/repository/ask")
 def ask_repository(request: QuestionRequest):
@@ -97,10 +99,10 @@ def ask_repository(request: QuestionRequest):
         }
 
     except ValueError as error:
-        return {
-            "status": "error",
-            "message": str(error),
-        }
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
 
 @app.post("/code/review")
 def review_code(request: CodeReviewRequest):
@@ -118,10 +120,10 @@ def review_code(request: CodeReviewRequest):
         }
 
     except ValueError as error:
-        return {
-            "status": "error",
-            "message": str(error),
-        }
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
 
 @app.post("/code/generate-tests")
 def generate_tests(request: TestGenerationRequest):
@@ -139,7 +141,7 @@ def generate_tests(request: TestGenerationRequest):
         }
 
     except ValueError as error:
-        return {
-            "status": "error",
-            "message": str(error),
-        }
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
