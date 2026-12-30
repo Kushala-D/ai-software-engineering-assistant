@@ -1,7 +1,8 @@
 import logging
+import time
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from src.agents.workflow import SoftwareEngineeringWorkflow
@@ -14,6 +15,26 @@ app = FastAPI(
     description="An AI-powered assistant for understanding, reviewing, and testing Python code.",
     version="1.0.0",
 )
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.perf_counter()
+
+    response = await call_next(request)
+
+    duration_ms = (time.perf_counter() - start_time) * 1000
+
+    logger.info(
+        "HTTP request processed",
+        extra={
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": response.status_code,
+            "duration_ms": round(duration_ms, 2),
+        },
+    )
+
+    return response
 
 workflow = SoftwareEngineeringWorkflow()
 

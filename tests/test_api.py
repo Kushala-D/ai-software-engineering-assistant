@@ -210,3 +210,20 @@ def test_load_repository_handles_unexpected_errors(monkeypatch, tmp_path):
     assert response.status_code == 500
     assert response.json()["detail"] == "An unexpected server error occurred."
     assert "Sensitive internal error" not in response.text
+
+def test_api_request_logging(caplog):
+    with caplog.at_level("INFO", logger="src.api.main"):
+        response = client.get("/health")
+
+    assert response.status_code == 200
+
+    log_record = next(
+        record
+        for record in caplog.records
+        if record.getMessage() == "HTTP request processed"
+    )
+
+    assert log_record.method == "GET"
+    assert log_record.path == "/health"
+    assert log_record.status_code == 200
+    assert log_record.duration_ms >= 0
