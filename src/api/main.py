@@ -131,7 +131,65 @@ def health_check():
         "status": "healthy",
     }
 
-@app.post("/repository/load")
+@app.post(
+    "/repository/load",
+    responses={
+        200: {
+            "description": "Repository loaded successfully.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "success",
+                        "message": "Repository loaded successfully.",
+                        "data": {
+                            "repository": {
+                                "repository_path": "C:/Users/DELL/Documents/sample-project",
+                                "files_scanned": 10,
+                            }
+                        },
+                    }
+                }
+            },
+        },
+        400: {
+            "description": "Invalid repository path or directory.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "Invalid repository directory.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+        422: {
+            "description": "Request validation failed.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "Request validation failed.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+        500: {
+            "description": "Unexpected server error.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "An unexpected server error occurred.",
+                        "data": None,
+                    }       
+                }
+            },
+        },
+    },
+)
+
 def load_repository(request: RepositoryRequest):
     """Load and index a Python repository."""
 
@@ -166,7 +224,61 @@ def load_repository(request: RepositoryRequest):
     except Exception as error:
         handle_unexpected_error(error)
 
-@app.post("/repository/ask")
+@app.post(
+    "/repository/ask",
+    responses={
+        200: {
+            "description": "Question answered successfully.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "success",
+                        "message": "Request completed successfully.",
+                        "data": {
+                            "result": "The repository contains Python source files organized into modules."
+                        },
+                    }
+                }
+            },
+        },
+        400: {
+            "description": "Invalid question or repository state.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "Invalid question.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+        422: {
+            "description": "Request validation failed.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "Request validation failed.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+        500: {
+            "description": "Unexpected server error.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "An unexpected server error occurred.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+    },
+)
 def ask_repository(request: QuestionRequest):
     """Answer questions about the loaded repository."""
 
@@ -187,7 +299,61 @@ def ask_repository(request: QuestionRequest):
     except Exception as error:
         handle_unexpected_error(error)
 
-@app.post("/code/review")
+@app.post(
+    "/code/review",
+    responses={
+        200: {
+            "description": "Code review completed successfully.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "success",
+                        "message": "Request completed successfully.",
+                        "data": {
+                            "result": "The code review identified potential improvements in error handling and code readability."
+                        },
+                    }
+                }
+            },
+        },
+        400: {
+            "description": "Invalid source code or review request.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "Invalid source code.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+        422: {
+            "description": "Request validation failed.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "Request validation failed.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+        500: {
+            "description": "Unexpected server error.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "An unexpected server error occurred.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+    },
+)
 def review_code(request: CodeReviewRequest):
     """Review Python source code."""
 
@@ -208,7 +374,61 @@ def review_code(request: CodeReviewRequest):
     except Exception as error:
         handle_unexpected_error(error)
 
-@app.post("/code/generate-tests")
+@app.post(
+    "/code/generate-tests",
+    responses={
+        200: {
+            "description": "Tests generated successfully.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "success",
+                        "message": "Request completed successfully.",
+                        "data": {
+                            "result": "Generated pytest test cases for the supplied Python source code."
+                        },
+                    }
+                }
+            },
+        },
+        400: {
+            "description": "Invalid source code or test generation request.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "Invalid source code.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+        422: {
+            "description": "Request validation failed.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "Request validation failed.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+        500: {
+            "description": "Unexpected server error.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "status": "error",
+                        "message": "An unexpected server error occurred.",
+                        "data": None,
+                    }
+                }
+            },
+        },
+    },
+)
 def generate_tests(request: TestGenerationRequest):
     """Generate pytest unit tests."""
 
