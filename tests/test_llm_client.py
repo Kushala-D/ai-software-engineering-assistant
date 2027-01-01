@@ -4,6 +4,8 @@ from unittest.mock import patch, MagicMock
 
 from src.utils.llm_client import GeminiClient
 
+from src.utils.config import GEMINI_MODEL
+
 
 def test_client_requires_api_key():
     with patch("src.utils.llm_client.GOOGLE_API_KEY", None):
@@ -34,6 +36,6 @@ def test_generate_response_calls_gemini():
 
     assert result == "This is a test response."
     client.client.models.generate_content.assert_called_once_with(
-        model=client.__class__.__module__ and "gemini-2.5-flash",
+        model=GEMINI_MODEL,
         contents="Explain this function.",
     )

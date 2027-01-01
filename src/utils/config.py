@@ -6,7 +6,7 @@ load_dotenv()
 
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 ALLOWED_REPOSITORY_ROOT = Path(
     os.getenv("ALLOWED_REPOSITORY_ROOT", str(Path.cwd()))
