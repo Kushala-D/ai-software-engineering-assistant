@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-assistant-backend
+    ports:
+      - "8001:8000"
+    env_file:
+      - .env
+    environment:
+      ALLOWED_REPOSITORY_ROOT: /app
+    volumes:
+      - ./:/app
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-assistant-frontend
+    command:
+      - streamlit
+      - run
+      - frontend/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+    ports:
+      - "8502:8501"
+    environment:
+      API_BASE_URL: http://backend:8000
+    depends_on:
+      - backend

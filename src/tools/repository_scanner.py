@@ -16,6 +16,8 @@ IGNORED_DIRECTORIES = {
 def scan_repository(repository_path: str) -> list[Path]:
     """Find Python source files in a repository."""
 
+    import os
+
     root = Path(repository_path).resolve()
 
     if not root.exists() or not root.is_dir():
@@ -23,14 +25,20 @@ def scan_repository(repository_path: str) -> list[Path]:
 
     python_files = []
 
-    for file_path in root.rglob("*.py"):
-        if any(
-            part in IGNORED_DIRECTORIES
-            for part in file_path.parts
-        ):
-            continue
+    for current_root, directories, filenames in os.walk(root):
 
-        python_files.append(file_path)
+        # Skip unnecessary directories before scanning them.
+        directories[:] = [
+            directory
+            for directory in directories
+            if directory not in IGNORED_DIRECTORIES
+        ]
+
+        for filename in filenames:
+            if filename.endswith(".py"):
+                python_files.append(
+                    Path(current_root) / filename
+                )
 
     return sorted(python_files)
 
