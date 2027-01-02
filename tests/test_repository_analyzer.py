@@ -63,4 +63,4 @@ def test_analyze_repository_includes_relative_paths(tmp_path):
 
     result = analyze_repository(str(tmp_path))
 
-    assert result["files"][0]["relative_path"] == "src\\example.py"
+    assert result["files"][0]["relative_path"] == "src/example.py"

@@ -34,7 +34,7 @@ class RepositorySearch:
 
             for chunk in chunks:
                 chunk["file_path"] = str(file_path)
-                chunk["relative_path"] = str(file_path.relative_to(root))
+                chunk["relative_path"] = file_path.relative_to(root).as_posix()
                 all_chunks.append(chunk)
 
         if not all_chunks:

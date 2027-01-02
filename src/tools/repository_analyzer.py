@@ -28,7 +28,7 @@ def analyze_repository(repository_path: str) -> dict:
 
         file_summaries.append({
             "file_path": str(file_path),
-            "relative_path": str(file_path.relative_to(root)),
+            "relative_path": file_path.relative_to(root).as_posix(),
             "function_count": analysis["function_count"],
             "class_count": analysis["class_count"],
             "function_names": analysis["function_names"],

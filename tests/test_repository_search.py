@@ -67,4 +67,4 @@ def test_search_results_include_relative_path(tmp_path):
 
     results = repository.search_code("calculate total", top_k=1)
 
-    assert results[0]["chunk"]["relative_path"] == "src\\example.py"
+    assert results[0]["chunk"]["relative_path"] == "src/example.py"
