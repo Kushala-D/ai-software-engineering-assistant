@@ -1,9 +1,9 @@
-from src.tools.repository_scanner import (
-    scan_repository,
-    read_python_file,
-)
 from src.tools.code_chunker import chunk_code
 from src.tools.code_indexer import CodeIndexer
+from src.tools.repository_scanner import (
+    read_python_file,
+    scan_repository,
+)
 
 
 class RepositorySearch:

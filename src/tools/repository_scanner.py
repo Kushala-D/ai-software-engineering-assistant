@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 IGNORED_DIRECTORIES = {
     ".git",
     ".venv",

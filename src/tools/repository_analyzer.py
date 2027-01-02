@@ -1,9 +1,10 @@
-from src.tools.repository_scanner import (
-    scan_repository,
-    read_python_file,
-)
-from src.tools.code_analyzer import analyze_python_file
 from pathlib import Path
+
+from src.tools.code_analyzer import analyze_python_file
+from src.tools.repository_scanner import (
+    read_python_file,
+    scan_repository,
+)
 
 
 def analyze_repository(repository_path: str) -> dict:

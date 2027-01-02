@@ -1,6 +1,6 @@
 from google import genai
 
-from src.utils.config import GOOGLE_API_KEY, GEMINI_MODEL
+from src.utils.config import GEMINI_MODEL, GOOGLE_API_KEY
 
 
 class GeminiClient:

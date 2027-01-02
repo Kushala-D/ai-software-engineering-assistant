@@ -1,16 +1,16 @@
+from unittest.mock import MagicMock, patch
+
 import pytest
 
-from unittest.mock import patch, MagicMock
-
-from src.utils.llm_client import GeminiClient
-
 from src.utils.config import GEMINI_MODEL
+from src.utils.llm_client import GeminiClient
 
 
 def test_client_requires_api_key():
-    with patch("src.utils.llm_client.GOOGLE_API_KEY", None):
-        with pytest.raises(ValueError, match="GOOGLE_API_KEY"):
-            GeminiClient()
+    with patch("src.utils.llm_client.GOOGLE_API_KEY", None), pytest.raises(
+        ValueError, match="GOOGLE_API_KEY"
+    ):
+        GeminiClient()
 
 
 def test_generate_response_rejects_empty_prompt():

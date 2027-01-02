@@ -3,13 +3,12 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from src.agents.workflow import SoftwareEngineeringWorkflow
 from src.utils.config import ALLOWED_REPOSITORY_ROOT
-
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 
 logger = logging.getLogger(__name__)
 
@@ -221,7 +220,7 @@ def load_repository(request: RepositoryRequest):
             detail=str(error),
         )
     
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         handle_unexpected_error(error)
 
 @app.post(
@@ -296,7 +295,7 @@ def ask_repository(request: QuestionRequest):
             detail=str(error),
         )
 
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         handle_unexpected_error(error)
 
 @app.post(
@@ -371,7 +370,7 @@ def review_code(request: CodeReviewRequest):
             detail=str(error),
         )
 
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         handle_unexpected_error(error)
 
 @app.post(
@@ -446,5 +445,5 @@ def generate_tests(request: TestGenerationRequest):
             detail=str(error),
         )
 
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         handle_unexpected_error(error)

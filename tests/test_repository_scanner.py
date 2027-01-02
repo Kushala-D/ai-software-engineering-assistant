@@ -1,8 +1,7 @@
-from pathlib import Path
 
 import pytest
 
-from src.tools.repository_scanner import scan_repository, read_python_file
+from src.tools.repository_scanner import read_python_file, scan_repository
 
 
 def test_scan_repository_finds_python_files(tmp_path):
