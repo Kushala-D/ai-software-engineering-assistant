@@ -1,5 +1,6 @@
 import logging
 import time
+import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -9,6 +10,12 @@ from pydantic import BaseModel, Field
 
 from src.agents.workflow import SoftwareEngineeringWorkflow
 from src.utils.config import ALLOWED_REPOSITORY_ROOT
+from src.utils.logging_config import (
+    request_id_context,
+    setup_logging,
+)
+
+setup_logging()
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +24,8 @@ app = FastAPI(
     description="An AI-powered assistant for understanding, reviewing, and testing Python code.",
     version="1.0.0",
 )
+
+workflow = SoftwareEngineeringWorkflow()
 
 @app.exception_handler(HTTPException)
 async def handle_http_exception(request: Request, error: HTTPException):
@@ -48,23 +57,43 @@ async def handle_validation_exception(
 async def log_requests(request: Request, call_next):
     start_time = time.perf_counter()
 
-    response = await call_next(request)
+    request_id = str(uuid.uuid4())
+    token = request_id_context.set(request_id)
 
-    duration_ms = (time.perf_counter() - start_time) * 1000
+    request.state.request_id = request_id
 
-    logger.info(
-        "HTTP request processed",
-        extra={
+    try:
+        response = await call_next(request)
+
+        duration_ms = (
+            time.perf_counter() - start_time
+        ) * 1000
+
+        response.headers["X-Request-ID"] = request_id
+
+        log_data = {
+            "request_id": request_id,
             "method": request.method,
             "path": request.url.path,
             "status_code": response.status_code,
             "duration_ms": round(duration_ms, 2),
-        },
-    )
+        }
 
-    return response
+        if response.status_code >= 400:
+            logger.warning(
+                "HTTP request completed with an error",
+                extra=log_data,
+            )
+        else:
+            logger.info(
+                "HTTP request completed successfully",
+                extra=log_data,
+            )
 
-workflow = SoftwareEngineeringWorkflow()
+        return response
+
+    finally:
+        request_id_context.reset(token)
 
 def success_response(data, message="Request completed successfully."):
     """Create a consistent successful API response."""

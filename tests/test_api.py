@@ -236,14 +236,34 @@ def test_api_request_logging(caplog):
         response = client.get("/health")
 
     assert response.status_code == 200
+    assert "X-Request-ID" in response.headers
+    assert response.headers["X-Request-ID"]
 
     log_record = next(
         record
         for record in caplog.records
-        if record.getMessage() == "HTTP request processed"
+        if record.getMessage() == "HTTP request completed successfully"
     )
 
     assert log_record.method == "GET"
     assert log_record.path == "/health"
     assert log_record.status_code == 200
+    assert log_record.duration_ms >= 0
+    assert log_record.request_id == response.headers["X-Request-ID"]
+
+def test_api_error_request_logging(caplog):
+    with caplog.at_level("WARNING", logger="src.api.main"):
+        response = client.get("/invalid-endpoint")
+
+    assert response.status_code == 404
+
+    log_record = next(
+        record
+        for record in caplog.records
+        if record.getMessage() == "HTTP request completed with an error"
+    )
+
+    assert log_record.method == "GET"
+    assert log_record.path == "/invalid-endpoint"
+    assert log_record.status_code == 404
     assert log_record.duration_ms >= 0
